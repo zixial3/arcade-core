@@ -1,6 +1,6 @@
 # @zixial3/arcade-core
 
-Pure game logic for **2048**: no framework, no DOM, no globals. Works in Node and in the browser.
+Pure game logic for **2048** and **Battleship**: no framework, no DOM, no globals. The same functions run in the browser and on a Node server.
 
 ## Install
 
@@ -8,7 +8,7 @@ Pure game logic for **2048**: no framework, no DOM, no globals. Works in Node an
 npm install @zixial3/arcade-core
 ```
 
-## Usage
+## 2048
 
 A board is a square array of numbers where `0` means empty.
 
@@ -33,7 +33,7 @@ if (!hasMoves(board)) console.log("game over");
 
 Every function returns a **new** board and never mutates its input.
 
-## API
+### API
 
 | Function                              | Returns                                                                                         |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ Every function returns a **new** board and never mutates its input.
 
 `direction` is `'up' | 'down' | 'left' | 'right'`.
 
-### Merging rules
+#### Merging rules
 
 Each tile merges at most once per move:
 
@@ -58,7 +58,7 @@ move([[2, 2, 2, 2], ...], 'left'); // → [[4, 4, 0, 0], ...]
 move([[4, 4, 8, 0], ...], 'left'); // → [[8, 8, 0, 0], ...]
 ```
 
-### Scoring
+#### Scoring
 
 `moveWithDetails` reports `points`, the sum of every tile created by a merge:
 
@@ -67,7 +67,7 @@ const { board, points } = moveWithDetails([[2, 2, 4, 4], ...], 'left');
 // board[0] → [4, 8, 0, 0], points → 12
 ```
 
-### Seeded games
+#### Seeded games
 
 ```js
 import { createRng, startBoard, spawn } from "@zixial3/arcade-core";
@@ -79,6 +79,47 @@ board = spawn(move(board, "up"), rng); // same spawn for the same move
 const saved = rng.state; // save this…
 const resumed = createRng(saved); // …and pick up exactly where you left off
 ```
+
+## Battleship
+
+A board holds one player's fleet and every shot fired at it. `x` is the column and `y` the row, both from `0` to `9`.
+
+```js
+import {
+  createRandomBoard,
+  isValidShot,
+  updateBoard,
+  isGameComplete,
+  concealBoard,
+} from "@zixial3/arcade-core";
+
+let board = createRandomBoard(); // five ships, placed at random
+
+if (isValidShot(board, 3, 7)) {
+  board = updateBoard(board, 3, 7); // records the shot as a hit or a miss
+}
+
+board.shots.at(-1); // → { x: 3, y: 7, hit: false }
+isGameComplete(board); // → true once every ship is sunk
+
+const forOpponent = concealBoard(board); // hides ships still afloat
+```
+
+### API
+
+| Function                                                     | Returns                                                                                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `isValidShot(board, x, y)`                                   | `true` if the square is on the board and hasn't been fired at yet.                                                       |
+| `updateBoard(board, x, y)`                                   | New board with the shot recorded as a hit or a miss. Throws on an invalid shot.                                          |
+| `createRandomBoard(random?)`                                 | Board with the five ships placed randomly, horizontal or vertical, with no overlaps. `random` defaults to `Math.random`. |
+| `isGameComplete(board)`                                      | `true` when no ships remain afloat.                                                                                      |
+| `concealBoard(board)`                                        | The board as the opponent may see it: all shots, but only sunk ships keep their positions.                               |
+| `isSunk(board, ship)`, `sunkShips(board)`                    | Whether a ship is sunk / every sunk ship.                                                                                |
+| `shipAt`, `shotAt`, `isOnBoard`, `canPlaceShip`, `shipCells` | Helpers.                                                                                                                 |
+| `squareName(x, y)`                                           | Human-readable square name, e.g. `squareName(6, 1)` → `"B7"`.                                                            |
+| `FLEET`, `BOARD_SIZE`                                        | The five ships (carrier 5, battleship 4, cruiser 3, submarine 3, destroyer 2) and the board size (10).                   |
+
+Pass a seeded generator for a repeatable layout: `createRandomBoard(createRng(42))`.
 
 ## Development
 

@@ -2,6 +2,17 @@
 
 All notable changes to this package are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.2.0
+
+### Added
+
+- Battleship logic: `isValidShot`, `updateBoard`, `createRandomBoard` and `isGameComplete`, plus `concealBoard` to hide an opponent's unsunk ships, `isSunk`, `sunkShips`, `squareName` and placement helpers.
+- `FLEET` and `BOARD_SIZE` constants.
+
+### Changed
+
+- The source is split into `game2048.ts`, `battleship.ts` and `rng.ts`. Every 1.1.0 export is unchanged, so this is not a breaking change.
+
 ## 1.1.0
 
 ### Added

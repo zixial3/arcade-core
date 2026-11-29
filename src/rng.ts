@@ -1,4 +1,5 @@
-import type { Rng } from './index.js';
+/** A function returning a float in [0, 1), like `Math.random`. */
+export type Rng = () => number;
 
 /** A seeded `Rng` whose current position can be saved and resumed. */
 export interface SeededRng extends Rng {
