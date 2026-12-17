@@ -2,6 +2,15 @@
 
 All notable changes to this package are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.3.0
+
+### Added
+
+- Liar's Dice rules: `rollDice`, `isHigherBid`, `countMatching` and `resolveChallenge`, plus a pure game state (`newGame`, `placeBid`, `challenge`, `forfeit`, `isGameOver`) used by the API.
+- The WebSocket protocol as TypeScript types: `ClientMessage` and `ServerMessage` unions (discriminated by `type`), `RoomView`, `ChatMessage`, and shared limits such as `TICKET_TTL_SECONDS`.
+
+No breaking changes: every 1.2.0 export is unchanged.
+
 ## 1.2.0
 
 ### Added

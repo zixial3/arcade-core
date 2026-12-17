@@ -1,6 +1,6 @@
 # @zixial3/arcade-core
 
-Pure game logic for **2048** and **Battleship**: no framework, no DOM, no globals. The same functions run in the browser and on a Node server.
+Pure game logic for **2048**, **Battleship** and **Liar's Dice**, plus the **WebSocket protocol** shared by the API and the app: no framework, no DOM, no globals. The same code runs in the browser and on a Node server, and the TypeScript types (`.d.ts`) ship with the package.
 
 ## Install
 
@@ -120,6 +120,42 @@ const forOpponent = concealBoard(board); // hides ships still afloat
 | `FLEET`, `BOARD_SIZE`                                        | The five ships (carrier 5, battleship 4, cruiser 3, submarine 3, destroyer 2) and the board size (10).                   |
 
 Pass a seeded generator for a repeatable layout: `createRandomBoard(createRng(42))`.
+
+## Liar's Dice
+
+Variant: five dice each, re-rolled every round; **ones are wild**, so bids name a face from 2 to 6; a bid must name more dice, or the same number of a higher face; the loser of a challenge loses one die and opens the next round; the last player with dice wins.
+
+```js
+import {
+  rollDice,
+  isHigherBid,
+  countMatching,
+  resolveChallenge,
+} from "@zixial3/arcade-core";
+
+rollDice(5); // → e.g. [3, 1, 6, 6, 2]
+isHigherBid({ quantity: 3, face: 5 }, { quantity: 3, face: 4 }); // → true
+countMatching([1, 5, 5, 2], 5); // → 3 (the 1 is wild)
+resolveChallenge({ quantity: 4, face: 5 }, [1, 5, 5, 2]); // → { actual: 3, bidHolds: false }
+```
+
+The game state functions (`newGame`, `placeBid`, `challenge`, `forfeit`) take a state and return a new one, throwing `RuleError` with a message for illegal moves.
+
+## Socket protocol
+
+`ClientMessage` and `ServerMessage` describe every WebSocket message as `{ type, payload }`. Import them in both services so the compiler catches any mismatch:
+
+```ts
+import type { ClientMessage, ServerMessage } from "@zixial3/arcade-core";
+
+function handle(message: ServerMessage) {
+  switch (message.type) {
+    case "room:state":
+      message.payload.you?.dice; // narrowed to RoomView
+      break;
+  }
+}
+```
 
 ## Development
 
